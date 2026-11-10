@@ -1,4 +1,4 @@
-# 🚗 Find My Spot
+#  Find My Spot
 
 **Smart University Parking Availability System**
 
