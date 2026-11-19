@@ -79,13 +79,6 @@ The initial implementation uses simulated or manually updated occupancy informat
 - Interactive Parking Visualization
 - Graphical Controls and Dashboard Components
 
-**Future Exploration**
-
-- Ultrasonic Sensors
-- Sensor Data Processing
-- Automated Occupancy Detection
-- Web-Based Interface (HTML, CSS, JavaScript)
-
 ## Development Roadmap
 
 ### Phase 1 — C Programming Foundation
@@ -109,23 +102,6 @@ The initial implementation uses simulated or manually updated occupancy informat
 - [ ] Connect graphical controls to the C simulation
 - [ ] Display parking availability statistics
 - [ ] Integrate and test the GUI
-
-### Phase 3 — Sensor Integration (Future Exploration)
-
-- [ ] Research ultrasonic sensor requirements
-- [ ] Develop a basic occupancy detection prototype
-- [ ] Process sensor readings
-- [ ] Explore communication between sensors and the main system
-
-### Future Development
-
-- Parking occupancy analytics and peak-hour visualization
-- Support for multiple parking areas
-- Automated occupancy updates
-- Web-based access
-- Optional premium features, potentially including parking reservations
-
-Future features are exploratory and are not guaranteed deliverables for the initial course project.
 
 ## Team Collaboration
 
