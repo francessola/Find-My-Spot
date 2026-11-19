@@ -1,86 +1,129 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include "parqueo.h"
 
-#define ESTUDIANTES 4
-#define EXAMENES 3
+int main(void) {
+    int mapa[FILAS][COLUMNAS];
+    int opcion;
+    int fila, columna;
 
-int totalEstudiante(int m[][EXAMENES], int fila)
-{
-    int suma = 0;
-
-    for (int examen = 0; examen < EXAMENES; examen++)
-    {
-        suma += m[fila][examen];
+    inicializarMatriz(mapa);
+    if (cargarMapa(ARCHIVO_MAPA, mapa)) {
+        printf("Parking data loaded successfully.\n");
+    } else {
+        inicializarMatriz(mapa);
+        printf("No saved parking data found. Starting with an empty parking lot.\n");
     }
+    
+    do {
+        mostrarMenu();
+        opcion = leerEntero("Select an option: ");
 
-    return suma;
-}
+        switch (opcion) {
+            case 1:
+               mostrarMapa(mapa);
+               break;
 
-double promedioExamen(int m[][EXAMENES], int filas, int columna)
-{
-    int suma = 0;
+            case 2:
+                if (pedirPosicion(&fila, &columna)) {
+                    if (ocuparEspacio(mapa, fila, columna)) {
+                        printf("Parking space occupied successfully.\n");
+                    } else {
+                        printf("This parking space is already occupied.\n");
+                    }
+                }
+                break;
 
-    for (int estudiante = 0; estudiante < filas; estudiante++)
-    {
-        suma += m[estudiante][columna];
-    }
+            case 3:
+                if (pedirPosicion(&fila, &columna)) {
+                    if (liberarEspacio(mapa, fila, columna)) {
+                        printf("Parking space released successfully.\n");
+                    } else {
+                        printf("This parking space is already available.\n");
+                    }
+                }
+                break;
 
-    return (double)suma / filas;
-}
+            case 4: {
+                int libres, ocupados;
+                float porcentaje;
 
-int main(void)
-{
-    int matriz[ESTUDIANTES][EXAMENES];
-
-    for (int estudiante = 0; estudiante < ESTUDIANTES; estudiante++)
-    {
-        printf("Estudiante %d\n", estudiante + 1);
-
-        for (int examen = 0; examen < EXAMENES; examen++)
-        {
-            printf("Nota %d: ", examen + 1);
-            scanf("%d", &matriz[estudiante][examen]);
-        }
-    }
-
-    printf("\n--- Totales por estudiante ---\n");
-
-    for (int estudiante = 0; estudiante < ESTUDIANTES; estudiante++)
-    {
-        printf("Estudiante %d: %d\n",
-               estudiante + 1,
-               totalEstudiante(matriz, estudiante));
-    }
-
-    printf("\n--- Promedios por examen ---\n");
-
-    for (int examen = 0; examen < EXAMENES; examen++)
-    {
-        printf("Examen %d: %.2f\n",
-               examen + 1,
-               promedioExamen(matriz, ESTUDIANTES, examen));
-    }
-
-    int maxima = matriz[0][0];
-    int filaMax = 0;
-    int columnaMax = 0;
-
-    for (int estudiante = 0; estudiante < ESTUDIANTES; estudiante++)
-    {
-        for (int examen = 0; examen < EXAMENES; examen++)
-        {
-            if (matriz[estudiante][examen] > maxima)
-            {
-                maxima = matriz[estudiante][examen];
-                filaMax = estudiante;
-                columnaMax = examen;
+                calcularResumen(mapa, &libres, &ocupados, &porcentaje);
+                mostrarResumen(libres, ocupados, porcentaje);
+                break;
             }
-        }
-    }
 
-    printf("\nCalificacion maxima de la clase: %d\n", maxima);
-    printf("Estudiante %d, Examen %d\n",
-           filaMax + 1,
-           columnaMax + 1);
+            case 5:
+                if (guardarMapa(ARCHIVO_MAPA, mapa)) {
+                    printf("Parking data saved successfully.\n");
+                } else {
+                    printf("Error saving parking data.\n");
+                }
+                printf("Exiting Find My Spot...\n");
+                break;
+
+            default:
+            printf("Invalid option. Please try again.\n");
+
+
+        }
+    } while (opcion != 5);
 
     return 0;
+}
+
+void mostrarMenu(void) {
+    printf("\n======== FIND MY SPOT ========\n");
+    printf("1. View Parking Map\n");
+    printf("2. Occupy Parking Space\n");
+    printf("3. Release Parking Space\n");
+    printf("4. View Parking Summary\n");
+    printf("5. Save and Exit\n");
+    printf("================================\n");
+}
+
+int leerEntero(const char *mensaje) {
+    char entrada[100];
+    int numero;
+    char extra;
+
+    while (1) {
+        printf("%s", mensaje);
+
+        if (fgets(entrada, sizeof(entrada), stdin) == NULL) {
+            printf("\nInput closed. Exiting without saving.\n");
+            exit(EXIT_FAILURE);
+        }
+
+        if (sscanf(entrada, " %d %c", &numero, &extra) == 1) {
+            return numero;
+        }
+
+        printf("Invalid input. Please enter a whole number.\n");
+    }
+}
+
+void inicializarMatriz(int mapa[FILAS][COLUMNAS]) {
+    for (int i = 0; i < FILAS; i++) {
+        for (int j = 0; j < COLUMNAS; j++) {
+            mapa[i][j] = LIBRE;
+        }
+    }
+}
+
+int pedirPosicion(int *fila, int *columna) {
+    int f, c;
+
+    f = leerEntero("Enter row (1-5): ");
+    c = leerEntero("Enter column (1-8): ");
+
+    if (f < 1 || f > FILAS || c < 1 || c > COLUMNAS) {
+        printf("Invalid position. Please try again.\n");
+        return 0;
+    }
+
+    *fila = f - 1;
+    *columna = c - 1;
+
+    return 1;
 }
