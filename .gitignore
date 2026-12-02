@@ -53,3 +53,11 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Find My Spot - Generated executables
+/findmyspot
+/findmyspot_gui
+
+# Local parking data
+/mapa.txt
+/mapa.txt.bak
